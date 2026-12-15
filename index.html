@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JOESTAR ARCHIVE — 歷代 JOJO 主角與替身典藏館</title>
+    <meta
+      name="description"
+      content="以純 HTML、CSS 與 JavaScript 打造的單頁應用（SPA），完整收錄《JOJO 的奇妙冒險》第一部至第九部歷代主角檔案、替身六維能力圖鑑與經典名台詞典藏。"
+    />
+    <meta property="og:title" content="JOESTAR ARCHIVE — 歷代 JOJO 主角與替身典藏館" />
+    <meta
+      property="og:description"
+      content="收錄《JOJO 的奇妙冒險》第一部至第九部歷代主角檔案、替身六維能力圖鑑與經典名台詞典藏。"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div id="top" class="page-shell">
+      <!-- Strict 3-Zone Top Bar Contract -->
+      <header class="site-header">
+        <div class="container header-inner">
+          <a href="#top" class="brand-wordmark">JOESTAR ARCHIVE</a>
+
+          <nav class="main-nav" aria-label="主要導覽">
+            <a href="#protagonists" class="nav-link">歷代主角</a>
+            <a href="#stand-dossier" class="nav-link">替身圖鑑</a>
+            <a href="#quotes" class="nav-link">名台詞集</a>
+            <a href="#bloodline" class="nav-link">血統系譜</a>
+          </nav>
+
+          <div class="header-action">
+            <button type="button" id="open-comparator-btn" class="btn-primary">
+              替身對照室
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <!-- Exhibition Marquee Hero -->
+        <section class="hero-section" aria-labelledby="hero-title">
+          <div class="container">
+            <div class="hero-grid">
+              <div class="hero-copy">
+                <div class="hero-text-stack">
+                  <p class="eyebrow">EXHIBITION ARCHIVE · PARTS I – IX · 1880 – 2020s</p>
+                  <h1 id="hero-title" class="hero-title">黃金精神的九代傳承</h1>
+                  <p class="hero-lead">
+                    從維多利亞時代燃起波紋的初代紳士，到夏威夷群島凝視世界「機制」的新世代少年——本典藏館完整收錄《JOJO 的奇妙冒險》第一部至第九部歷代主角的生平檔案、替身六維能力雷達圖與進化型態，以及刻寫勇氣與覺悟的經典名台詞。
+                  </p>
+                </div>
+
+                <div class="hero-actions">
+                  <a href="#protagonists" class="btn-primary btn-lg">
+                    <span>瀏覽歷代主角檔案</span>
+                    <span class="btn-arrow" aria-hidden="true">↓</span>
+                  </a>
+                  <button
+                    type="button"
+                    id="hero-compare-btn"
+                    class="btn-text-link"
+                  >
+                    比較替身六維能力
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-media-col">
+                <div class="museum-frame hero-frame">
+                  <div class="hero-img-wrap" id="hero-img-wrap">
+                    <img
+                      src="./images/hero_gallery.jpg"
+                      alt="JOESTAR ARCHIVE 歷代主角典藏美術館展廳景觀"
+                      referrerpolicy="no-referrer"
+                      class="hero-img"
+                      id="hero-gallery-img"
+                    />
+                  </div>
+                </div>
+                <p class="figure-caption">
+                  展廳意象 — 喬斯達家族跨世紀回顧特展：從《幻影血脈》至《The JOJOLands》。
+                </p>
+              </div>
+            </div>
+
+            <!-- 4-Column Archival Summary Strip -->
+            <div class="summary-strip" id="summary-strip">
+              <div class="summary-item">
+                <p class="summary-label">收錄歷代主角</p>
+                <p class="summary-value font-mono-data">09 位</p>
+                <p class="summary-sub">完整涵蓋第一部至第九部</p>
+              </div>
+              <div class="summary-item">
+                <p class="summary-label">替身與進化面板</p>
+                <p class="summary-value font-mono-data" id="stat-total-forms">14 組</p>
+                <p class="summary-sub">含鎮魂曲、ACT 1–4 與超越一切</p>
+              </div>
+              <div class="summary-item">
+                <p class="summary-label">精選經典名台詞</p>
+                <p class="summary-value font-mono-data" id="stat-total-quotes">28 則</p>
+                <p class="summary-sub">附繁中譯文、日文原文與場景註釋</p>
+              </div>
+              <div class="summary-item">
+                <p class="summary-label">敘事跨度與宇宙</p>
+                <p class="summary-value font-mono-data">02 條世界線</p>
+                <p class="summary-sub">舊世界線 I–VI · 新世界線 VII–IX</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 01: Interactive Protagonist & Stand Dossier -->
+        <section
+          id="protagonists"
+          class="archive-section"
+          aria-labelledby="protagonists-heading"
+        >
+          <div class="container">
+            <div class="section-header-row">
+              <div>
+                <p class="eyebrow">01. PROTAGONIST ARCHIVE · PARTS I–IX</p>
+                <h2 id="protagonists-heading" class="section-title">
+                  歷代 JOJO 主角典藏檔案
+                </h2>
+              </div>
+
+              <div
+                class="segmented-control"
+                role="group"
+                aria-label="世界線篩選"
+                id="universe-filter-group"
+              >
+                <button
+                  type="button"
+                  class="segment-btn is-active"
+                  data-universe="all"
+                >
+                  全九部（9）
+                </button>
+                <button
+                  type="button"
+                  class="segment-btn"
+                  data-universe="original"
+                >
+                  舊世界線 I–VI（6）
+                </button>
+                <button type="button" class="segment-btn" data-universe="sbr">
+                  新世界線 VII–IX（3）
+                </button>
+              </div>
+            </div>
+
+            <!-- 9-Part Visual Portrait Gallery Selector -->
+            <div
+              id="protagonist-gallery"
+              class="portrait-gallery"
+              role="tablist"
+              aria-label="選擇歷代主角"
+            ></div>
+
+            <!-- Active Protagonist Museum Accession Detail View -->
+            <article
+              id="protagonist-dossier"
+              class="dossier-grid"
+              aria-live="polite"
+            ></article>
+          </div>
+        </section>
+
+        <!-- Section 02: Curated Quotes Anthology -->
+        <section
+          id="quotes"
+          class="archive-section section-tinted"
+          aria-labelledby="quotes-heading"
+        >
+          <div class="container">
+            <div class="section-header-row">
+              <div>
+                <p class="eyebrow">02. ANTHOLOGY OF QUOTATIONS · 經典名台詞典藏</p>
+                <h2 id="quotes-heading" class="section-title">
+                  貫穿九部史詩的黃金語錄
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                id="random-quote-btn"
+                class="btn-primary"
+              >
+                隨機抽選名台詞
+              </button>
+            </div>
+
+            <!-- Pull-Quote Spotlight -->
+            <div id="quote-spotlight" class="quote-spotlight"></div>
+
+            <!-- Filter & Search Toolbar -->
+            <div class="quotes-toolbar">
+              <div
+                id="quote-theme-filters"
+                class="theme-filter-group"
+                role="group"
+                aria-label="名台詞主題篩選"
+              ></div>
+
+              <div class="search-wrap">
+                <input
+                  type="search"
+                  id="quote-search-input"
+                  class="search-input"
+                  placeholder="搜尋台詞、主角或替身名稱…"
+                  aria-label="搜尋經典名台詞"
+                />
+              </div>
+            </div>
+
+            <!-- Two-Column Editorial Quotes Grid -->
+            <div id="quotes-grid" class="quotes-grid"></div>
+          </div>
+        </section>
+
+        <!-- Section 03: Dual-Universe Bloodline Chronicle -->
+        <section
+          id="bloodline"
+          class="archive-section"
+          aria-labelledby="bloodline-heading"
+        >
+          <div class="container">
+            <div class="chronicle-intro">
+              <p class="eyebrow">03. GENEALOGICAL CHRONICLE · 雙世界線血統年表</p>
+              <h2 id="bloodline-heading" class="section-title">
+                喬斯達家族的百年系譜與雙重宇宙
+              </h2>
+              <p class="chronicle-desc">
+                從 1880 年代的英國貴族莊園到 2020 年代的夏威夷群島，荒木飛呂彥以「舊世界線（第一至六部）」與「新世界線（第七至九部）」兩大平行宇宙，編織出橫跨兩世紀的勇氣與命運傳承。點擊任一列即可切換至該主角完整檔案。
+              </p>
+            </div>
+
+            <div id="bloodline-tables" class="chronicle-groups"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Quiet Archival Footer -->
+      <footer class="site-footer">
+        <div class="container">
+          <div class="footer-top">
+            <div>
+              <p class="footer-brand">JOESTAR ARCHIVE</p>
+              <p class="footer-note">
+                向荒木飛呂彥《JOJO 的奇妙冒險》歷代主角與替身美學致敬之純靜態 SPA 典藏特展頁
+              </p>
+            </div>
+            <div id="footer-part-links" class="footer-part-links"></div>
+          </div>
+
+          <div class="footer-bottom">
+            <p>
+              編目範圍：第一部《幻影血脈》至第九部《The JOJOLands》· 替身六維面板依原著官方設定與連載進度整理
+            </p>
+            <a href="#top" class="back-to-top">回到展館頂端 ↑</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Interactive Stand Parameter Comparator Modal -->
+    <div
+      id="comparator-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="comparator-title"
+      hidden
+    >
+      <div class="modal-panel" id="comparator-panel">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">STAND PARAMETER COMPARATOR</p>
+            <h2 id="comparator-title" class="modal-title">
+              歷代替身六維能力對照室
+            </h2>
+          </div>
+          <button
+            type="button"
+            id="close-comparator-btn"
+            class="icon-close-btn"
+            aria-label="關閉替身對照視窗"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="comparator-controls">
+          <div class="selector-block">
+            <label for="compare-left-select" class="selector-label">
+              對照對象 A（實線圖形）
+            </label>
+            <select id="compare-left-select" class="select-field"></select>
+            <div id="compare-left-forms" class="form-tabs"></div>
+          </div>
+
+          <div class="swap-wrap">
+            <button
+              type="button"
+              id="swap-compare-btn"
+              class="btn-secondary"
+              aria-label="互換對照順序"
+            >
+              ⇄ 互換
+            </button>
+          </div>
+
+          <div class="selector-block">
+            <label for="compare-right-select" class="selector-label">
+              對照對象 B（虛線圖形）
+            </label>
+            <select id="compare-right-select" class="select-field"></select>
+            <div id="compare-right-forms" class="form-tabs"></div>
+          </div>
+        </div>
+
+        <div id="comparator-body" class="comparator-body"></div>
+      </div>
+    </div>
+
+    <!-- Full-Artwork Lightbox Viewer Modal -->
+    <div
+      id="lightbox-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightbox-caption"
+      hidden
+    >
+      <div class="lightbox-panel" id="lightbox-panel">
+        <div class="lightbox-top">
+          <p id="lightbox-caption" class="lightbox-title"></p>
+          <button
+            type="button"
+            id="close-lightbox-btn"
+            class="icon-close-btn"
+            aria-label="關閉原圖檢視"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="lightbox-img-stage">
+          <img
+            id="lightbox-img"
+            src=""
+            alt=""
+            referrerpolicy="no-referrer"
+            class="lightbox-img"
+          />
+        </div>
+      </div>
+    </div>
+
+    <script src="./js/data.js" defer></script>
+    <script src="./js/app.js" defer></script>
+  </body>
+</html>

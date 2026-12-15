@@ -1,0 +1,6 @@
+{
+  "name": "JOESTAR ARCHIVE — 歷代 JOJO 主角與替身典藏館",
+  "description": "以美術館特展視角呈現《JOJO 的奇妙冒險》第一部至第九部歷代主角檔案、替身六維能力圖鑑、進化型態對照與經典名台詞典藏。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
