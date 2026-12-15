@@ -349,7 +349,7 @@
                   class="copy-quote-btn"
                   data-speak-quote="${escapeHtml(quote.id)}"
                 >
-                  朗讀台詞
+                  ${quote.audioSrc ? '播放原音' : '朗讀台詞'}
                 </button>
                 <button
                   type="button"
@@ -364,6 +364,31 @@
         `;
       })
       .join('');
+
+    const voiceClipsHtml =
+      Array.isArray(jojo.voiceClips) && jojo.voiceClips.length > 0
+        ? `
+          <div class="voice-clips-box">
+            <p class="eyebrow">AUTHENTIC VOICE &amp; SOUND ARCHIVE · 專屬原聲語音與音效</p>
+            <div class="voice-clips-grid">
+              ${jojo.voiceClips
+                .map(
+                  (clip) => `
+                <button
+                  type="button"
+                  class="btn-secondary voice-clip-btn"
+                  data-play-voice-clip="${escapeHtml(clip.src)}"
+                  data-clip-effect="${escapeHtml(clip.effect || '')}"
+                >
+                  ▶ ${escapeHtml(clip.label)}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `
+        : '';
 
     container.classList.remove('dossier-reveal');
     void container.offsetWidth;
@@ -503,6 +528,8 @@
             </div>
           </div>
 
+          ${voiceClipsHtml}
+
           ${formTabsHtml}
 
           <div class="stand-radar-panel">
@@ -608,7 +635,7 @@
           <span>${escapeHtml(q.context)}</span>
           <span aria-hidden="true">·</span>
           <button type="button" class="inline-jump-btn" data-speak-quote="${escapeHtml(q.id)}">
-            朗讀這句台詞
+            ${q.audioSrc ? '播放原音' : '朗讀這句台詞'}
           </button>
         </div>
       </div>
@@ -1278,8 +1305,30 @@
       const formBtn = target.closest('[data-form-idx]');
       if (formBtn) {
         state.activeFormIdx = Number(formBtn.getAttribute('data-form-idx')) || 0;
-        if (AUDIO) AUDIO.playUiClick();
+        const currentJojo = getProtagonistById(state.selectedId);
+        const pickedForm = currentJojo.stand.forms[state.activeFormIdx];
+        if (pickedForm && pickedForm.audioSrc && AUDIO) {
+          AUDIO.playAudioClip(pickedForm.audioSrc, false);
+          if (pickedForm.effect === 'timestop' && BG) {
+            BG.triggerTimeStop(2200);
+          }
+        } else if (AUDIO) {
+          AUDIO.playUiClick();
+        }
         renderDossier();
+        return;
+      }
+
+      const voiceClipBtn = target.closest('[data-play-voice-clip]');
+      if (voiceClipBtn) {
+        const src = voiceClipBtn.getAttribute('data-play-voice-clip');
+        const effect = voiceClipBtn.getAttribute('data-clip-effect');
+        if (AUDIO && src) {
+          AUDIO.playAudioClip(src, true);
+        }
+        if (effect === 'timestop' && BG) {
+          BG.triggerTimeStop(2200);
+        }
         return;
       }
 
@@ -1295,7 +1344,7 @@
         const qId = speakBtn.getAttribute('data-speak-quote');
         const found = ALL_QUOTES.find((q) => q.id === qId);
         if (found && AUDIO) {
-          AUDIO.speakQuote(found.jp, found.zh);
+          AUDIO.speakQuote(found.jp, found.zh, found.audioSrc || null);
         }
         return;
       }

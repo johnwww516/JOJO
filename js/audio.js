@@ -16,10 +16,32 @@
   const BGM_CYCLE_MS = 2 * 60 * 1000; // 每 2 分鐘循環一次 (120 秒)
 
   let bgmAudio = null;
+  let activeClipAudio = null;
   let bgmPlaying = false;
   let bgmCycleTimer = null;
   let sfxEnabled = true;
   let volume = 0.55;
+
+  function playAudioClip(src, force = false) {
+    if (!src) return false;
+    if (!sfxEnabled && !force) return false;
+    try {
+      if (activeClipAudio) {
+        activeClipAudio.pause();
+        activeClipAudio.currentTime = 0;
+      }
+      const clip = new Audio(src);
+      clip.volume = Math.min(1, Math.max(0, volume));
+      activeClipAudio = clip;
+      const p = clip.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   function ensureBgmAudio() {
     if (!bgmAudio) {
@@ -163,6 +185,22 @@
   // ---------- Signature Stand SFX per Protagonist (Parts 1 – 9) ----------
   function playStandSfx(jojoId, force = false) {
     if (!sfxEnabled && !force) return;
+
+    const list =
+      global.JOJO_ARCHIVE_DATA && global.JOJO_ARCHIVE_DATA.JOJO_PROTAGONISTS;
+    if (Array.isArray(list)) {
+      const target = list.find((item) => item.id === jojoId);
+      if (target && target.standAudioSrc) {
+        playAudioClip(target.standAudioSrc, force);
+        return;
+      }
+    }
+
+    if (activeClipAudio) {
+      activeClipAudio.pause();
+      activeClipAudio.currentTime = 0;
+    }
+
     if (!ensureContext()) return;
 
     switch (jojoId) {
@@ -319,8 +357,12 @@
     playTone({ freq: 880, type: 'sine', duration: 0.14, attack: 0.006, gain: 0.1, delay: 0.065 });
   }
 
-  // ---------- Optional Web Speech API Reading for Iconic Quotes ----------
-  function speakQuote(jpText, zhText) {
+  // ---------- Optional Web Speech API Reading or Authentic Voice Clip ----------
+  function speakQuote(jpText, zhText, audioSrc = null) {
+    if (audioSrc) {
+      playAudioClip(audioSrc, true);
+      return true;
+    }
     if (!('speechSynthesis' in window)) {
       playDrawQuote();
       return false;
@@ -356,6 +398,9 @@
     if (bgmAudio) {
       bgmAudio.volume = volume;
     }
+    if (activeClipAudio) {
+      activeClipAudio.volume = volume;
+    }
     if (masterGain && ctx) {
       masterGain.gain.setTargetAtTime(volume, ctx.currentTime, 0.03);
     }
@@ -376,6 +421,7 @@
     stopBgm,
     toggleSfx,
     setVolume,
+    playAudioClip,
     playStandSfx,
     playUiClick,
     playDrawQuote,

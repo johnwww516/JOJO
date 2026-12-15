@@ -278,6 +278,39 @@
         '沉默寡言卻外冷內熱的高中生，為了拯救因宿敵復活而病危的母親，率領星塵遠征軍展開為期五十天的跨洲冒險，以史上最強的近戰替身終結百年宿怨。',
       curatorialEssay:
         '空條承太郎是《JOJO 的奇妙冒險》最具標誌性的銀幕身影。壓低的學生帽、無數枚金屬扣飾與幾乎不露於表的溫柔，構成了他難以撼動的冷靜氣場。無論處於多麼絕望的賭局或致命陷阱，他總能以驚人的膽識反將一軍，並在往後的第四、五、六部中肩負起守護世代與親情的重責。',
+      standAudioSrc: './audio/jotaro_ora_ora.mp3',
+      voiceClips: [
+        {
+          id: 'jotaro-ora',
+          label: '「オラオラオラ！」歐拉連打',
+          src: './audio/jotaro_ora_ora.mp3',
+          effect: null,
+        },
+        {
+          id: 'jotaro-sp',
+          label: '「スタープラチナ！」替身召喚',
+          src: './audio/jotaro_star_platinum.mp3',
+          effect: null,
+        },
+        {
+          id: 'jotaro-yare',
+          label: '「やれやれだぜ」本人原音',
+          src: './audio/jotaro_yare_yare_daze.mp3',
+          effect: null,
+        },
+        {
+          id: 'jotaro-ts-1',
+          label: '時間暫停音效 I（ザ・ワールド）',
+          src: './audio/jotaro_time_stop.mp3',
+          effect: 'timestop',
+        },
+        {
+          id: 'jotaro-ts-2',
+          label: '時間暫停音效 II（時空凝結）',
+          src: './audio/jotaro_time_resume.mp3',
+          effect: 'timestop',
+        },
+      ],
       stand: {
         hasStand: true,
         powerSystemLabel: '替身能力（近距離力量型巔峰）',
@@ -326,6 +359,8 @@
             id: 'jotaro-p6',
             label: '白金之星・世界（第六部）',
             subtitle: '成長完成・時間暫停達 5 秒極限',
+            audioSrc: './audio/jotaro_time_stop.mp3',
+            effect: 'timestop',
             stats: {
               power: 'A',
               speed: 'A',
@@ -346,6 +381,7 @@
           jp: 'やれやれだぜ',
           context: '承太郎貫穿數十年的標誌性口頭禪，壓低帽簷時宣告局面已由他接管',
           theme: '經典口頭禪',
+          audioSrc: './audio/jotaro_yare_yare_daze.mp3',
         },
         {
           id: 'q-p3-2',

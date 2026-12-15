@@ -16,6 +16,8 @@
   let activeTheme = 'jonathan';
   let activeColor = '#1E3A8A';
   let time = 0;
+  let timeStopStart = 0;
+  let timeStopUntil = 0;
 
   const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
   let particles = [];
@@ -207,14 +209,18 @@
       ctx.setLineDash([]);
     }
 
+    const nowMs = performance.now();
+    const isTimeStopped = nowMs < timeStopUntil;
+
     // Update & render atmospheric particles per JoJo Part
     for (let i = 0; i < particles.length; i += 1) {
       const p = particles[i];
+      const step = isTimeStopped ? 0 : 1;
 
       if (activeTheme === 'jodio') {
         // Diagonal heavy November Rain streaks
-        p.x -= 0.7;
-        p.y += 3.2 + (p.size * 0.15);
+        p.x -= 0.7 * step;
+        p.y += (3.2 + (p.size * 0.15)) * step;
         if (p.y > height + 30) {
           p.y = -25;
           p.x = Math.random() * (width + 120);
@@ -227,8 +233,8 @@
         ctx.stroke();
       } else if (activeTheme === 'josuke8') {
         // Rising iridescent Soft & Wet soap bubbles
-        p.y += p.vy * 1.15;
-        p.x += Math.sin(time * 0.8 + p.phase) * 0.45;
+        p.y += p.vy * 1.15 * step;
+        p.x += Math.sin(time * 0.8 + p.phase) * 0.45 * step;
         if (p.y < -30) {
           p.y = height + 30;
           p.x = Math.random() * width;
@@ -251,9 +257,9 @@
         ctx.stroke();
       } else if (activeTheme === 'giorno') {
         // Drifting golden & rose petals
-        p.y += 0.45 + p.size * 0.025;
-        p.x += Math.sin(time * 0.7 + p.phase) * 0.55 + 0.2;
-        p.angle += p.spin * 1.4;
+        p.y += (0.45 + p.size * 0.025) * step;
+        p.x += (Math.sin(time * 0.7 + p.phase) * 0.55 + 0.2) * step;
+        p.angle += p.spin * 1.4 * step;
         if (p.y > height + 24) {
           p.y = -20;
           p.x = Math.random() * width;
@@ -267,9 +273,9 @@
         );
       } else if (activeTheme === 'josuke4') {
         // Floating faceted Crazy Diamond outlines
-        p.y += p.vy * 0.75;
-        p.x += p.vx;
-        p.angle += p.spin;
+        p.y += p.vy * 0.75 * step;
+        p.x += p.vx * step;
+        p.angle += p.spin * step;
         if (p.y < -25) {
           p.y = height + 25;
           p.x = Math.random() * width;
@@ -283,9 +289,9 @@
         );
       } else {
         // Classic drifting Joestar stars & archival motes (Jonathan, Joseph, Jotaro, Jolyne, Johnny)
-        p.y += p.vy * 0.7;
-        p.x += p.vx + Math.sin(time * 0.5 + p.phase) * 0.2;
-        p.angle += p.spin;
+        p.y += p.vy * 0.7 * step;
+        p.x += (p.vx + Math.sin(time * 0.5 + p.phase) * 0.2) * step;
+        p.angle += p.spin * step;
         if (p.y < -30) {
           p.y = height + 30;
           p.x = Math.random() * width;
@@ -308,6 +314,24 @@
           ctx.fill();
         }
       }
+    }
+
+    // Time-Stop expanding shockwave ring + cool desaturated freeze veil
+    if (isTimeStopped) {
+      const elapsed = nowMs - timeStopStart;
+      const total = Math.max(1, timeStopUntil - timeStopStart);
+      const progress = Math.min(1, elapsed / total);
+      const ringRadius = Math.hypot(width, height) * 0.85 * Math.min(1, progress * 2.2);
+      const veilOpacity = Math.sin(progress * Math.PI) * 0.12;
+
+      ctx.fillStyle = `rgba(30, 41, 59, ${veilOpacity.toFixed(3)})`;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.beginPath();
+      ctx.arc(width * 0.5, height * 0.45, ringRadius, 0, Math.PI * 2);
+      ctx.strokeStyle = hexToRgba('#1E3A8A', (1 - Math.min(1, progress * 1.6)) * 0.35);
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
     }
   }
 
@@ -378,10 +402,17 @@
     }
   }
 
+  function triggerTimeStop(durationMs = 2200) {
+    if (prefersReduced) return;
+    timeStopStart = performance.now();
+    timeStopUntil = timeStopStart + durationMs;
+  }
+
   global.JOJO_BG = {
     init,
     setTheme,
     toggleMotion,
+    triggerTimeStop,
     isMotionRunning: () => isRunning,
   };
 })(window);
