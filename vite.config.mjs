@@ -15,7 +15,7 @@ export default defineConfig({
       closeBundle(error) {
         if (error) return;
         const distDir = path.resolve(__dirname, 'dist');
-        for (const folder of ['images', 'js']) {
+        for (const folder of ['images', 'js', 'audio']) {
           const srcDir = path.resolve(__dirname, folder);
           const destDir = path.resolve(distDir, folder);
           if (fs.existsSync(srcDir)) {

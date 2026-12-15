@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body>
+    <canvas id="ambient-bg-canvas" class="ambient-bg-canvas" aria-hidden="true"></canvas>
     <div id="top" class="page-shell">
       <!-- Strict 3-Zone Top Bar Contract -->
       <header class="site-header">
@@ -78,8 +79,8 @@
                 <div class="museum-frame hero-frame">
                   <div class="hero-img-wrap" id="hero-img-wrap">
                     <img
-                      src="./images/hero_gallery.jpg"
-                      alt="JOESTAR ARCHIVE 歷代主角典藏美術館展廳景觀"
+                      src="./images/hero_jojo_banner.jpg"
+                      alt="歷代 JOJO 主角群像主視覺（第一部至第九部）"
                       referrerpolicy="no-referrer"
                       class="hero-img"
                       id="hero-gallery-img"
@@ -87,9 +88,52 @@
                   </div>
                 </div>
                 <p class="figure-caption">
-                  展廳意象 — 喬斯達家族跨世紀回顧特展：從《幻影血脈》至《The JOJOLands》。
+                  歷代主角群像主視覺 — 橫跨第一部《幻影血脈》至第九部《The JOJOLands》九位喬斯達繼承者。
                 </p>
               </div>
+            </div>
+
+            <!-- Exhibition Ambience Controls (Audio + Dynamic Background) -->
+            <div class="ambience-bar" role="region" aria-label="展館音效與背景動態控制">
+              <div class="ambience-controls">
+                <button
+                  type="button"
+                  id="toggle-bgm-btn"
+                  class="ambience-btn"
+                  aria-pressed="false"
+                >
+                  背景配樂（每 2 分鐘循環）：點擊播放
+                </button>
+                <button
+                  type="button"
+                  id="toggle-sfx-btn"
+                  class="ambience-btn is-active"
+                  aria-pressed="true"
+                >
+                  替身與互動音效：開啟
+                </button>
+                <button
+                  type="button"
+                  id="toggle-motion-btn"
+                  class="ambience-btn is-active"
+                  aria-pressed="true"
+                >
+                  背景動態：運作中
+                </button>
+              </div>
+
+              <label class="volume-control" for="audio-volume-slider">
+                <span>音量</span>
+                <input
+                  type="range"
+                  id="audio-volume-slider"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value="0.55"
+                  aria-label="調整背景配樂與音效音量"
+                />
+              </label>
             </div>
 
             <!-- 4-Column Archival Summary Strip -->
@@ -367,6 +411,8 @@
     </div>
 
     <script src="./js/data.js" defer></script>
+    <script src="./js/audio.js" defer></script>
+    <script src="./js/background.js" defer></script>
     <script src="./js/app.js" defer></script>
   </body>
 </html>

@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "node --check js/data.js && node --check js/app.js"
+    "lint": "node --check js/data.js && node --check js/audio.js && node --check js/background.js && node --check js/app.js"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

@@ -9,6 +9,9 @@
   const DATA = window.JOJO_ARCHIVE_DATA;
   if (!DATA) return;
 
+  const AUDIO = window.JOJO_AUDIO || null;
+  const BG = window.JOJO_BG || null;
+
   const { STAT_LABELS, QUOTE_THEMES, gradeToScore, JOJO_PROTAGONISTS } = DATA;
 
   const ALL_QUOTES = JOJO_PROTAGONISTS.flatMap((jojo) =>
@@ -340,18 +343,31 @@
                 <span aria-hidden="true"> · </span>
                 <span>${escapeHtml(quote.context)}</span>
               </div>
-              <button
-                type="button"
-                class="copy-quote-btn ${isCopied ? 'is-copied' : ''}"
-                data-copy-quote="${escapeHtml(quote.id)}"
-              >
-                ${isCopied ? '✓ 已複製' : '複製台詞'}
-              </button>
+              <div class="quote-action-group">
+                <button
+                  type="button"
+                  class="copy-quote-btn"
+                  data-speak-quote="${escapeHtml(quote.id)}"
+                >
+                  朗讀台詞
+                </button>
+                <button
+                  type="button"
+                  class="copy-quote-btn ${isCopied ? 'is-copied' : ''}"
+                  data-copy-quote="${escapeHtml(quote.id)}"
+                >
+                  ${isCopied ? '✓ 已複製' : '複製台詞'}
+                </button>
+              </div>
             </div>
           </blockquote>
         `;
       })
       .join('');
+
+    container.classList.remove('dossier-reveal');
+    void container.offsetWidth;
+    container.classList.add('dossier-reveal');
 
     container.innerHTML = `
       <!-- Left Column: Framed Artwork Plate + Accession Record -->
@@ -458,13 +474,22 @@
               </div>
             </div>
 
-            <button
-              type="button"
-              class="btn-secondary"
-              data-open-compare-for="${escapeHtml(jojo.id)}"
-            >
-              與其他替身對照
-            </button>
+            <div class="stand-action-group">
+              <button
+                type="button"
+                class="btn-secondary"
+                data-play-stand-sfx="${escapeHtml(jojo.id)}"
+              >
+                播放替身音效
+              </button>
+              <button
+                type="button"
+                class="btn-secondary"
+                data-open-compare-for="${escapeHtml(jojo.id)}"
+              >
+                與其他替身對照
+              </button>
+            </div>
           </div>
 
           <div class="stand-meta-grid">
@@ -581,6 +606,10 @@
           <span>《${escapeHtml(q.partTitleZh)}》</span>
           <span aria-hidden="true">·</span>
           <span>${escapeHtml(q.context)}</span>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="inline-jump-btn" data-speak-quote="${escapeHtml(q.id)}">
+            朗讀這句台詞
+          </button>
         </div>
       </div>
     `;
@@ -944,6 +973,11 @@
     renderDossier();
     renderBloodlineChronicle();
 
+    if (BG) BG.setTheme(jojo);
+    if (AUDIO && options.playSfx) {
+      AUDIO.playStandSfx(jojo.id);
+    }
+
     if (options.updateHash) {
       const targetHash = `#part-${jojo.partNum}`;
       if (window.location.hash !== targetHash) {
@@ -978,6 +1012,7 @@
     }
 
     state.copiedQuoteId = quoteId;
+    if (AUDIO) AUDIO.playCopySfx();
     renderDossier();
     renderQuotesGrid();
 
@@ -1017,17 +1052,84 @@
       });
     }
 
+    // Exhibition Ambience Bar (BGM, SFX, Dynamic Motion, Volume)
+    const bgmBtn = document.getElementById('toggle-bgm-btn');
+    const sfxBtn = document.getElementById('toggle-sfx-btn');
+    const motionBtn = document.getElementById('toggle-motion-btn');
+    const volumeSlider = document.getElementById('audio-volume-slider');
+
+    function syncAmbienceUi() {
+      if (bgmBtn && AUDIO) {
+        const playing = AUDIO.isBgmPlaying();
+        bgmBtn.classList.toggle('is-active', playing);
+        bgmBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        bgmBtn.textContent = playing
+          ? '背景配樂：播放中（每 2 分鐘循環・點擊停止）'
+          : '背景配樂（每 2 分鐘循環）：點擊播放';
+      }
+      if (sfxBtn && AUDIO) {
+        const enabled = AUDIO.isSfxEnabled();
+        sfxBtn.classList.toggle('is-active', enabled);
+        sfxBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+        sfxBtn.textContent = enabled
+          ? '替身與互動音效：開啟'
+          : '替身與互動音效：靜音';
+      }
+      if (motionBtn && BG) {
+        const running = BG.isMotionRunning();
+        motionBtn.classList.toggle('is-active', running);
+        motionBtn.setAttribute('aria-pressed', running ? 'true' : 'false');
+        motionBtn.textContent = running
+          ? '背景動態：運作中'
+          : '背景動態：已暫停';
+      }
+    }
+
+    if (bgmBtn && AUDIO) {
+      bgmBtn.addEventListener('click', () => {
+        AUDIO.toggleBgm();
+        syncAmbienceUi();
+      });
+    }
+
+    if (sfxBtn && AUDIO) {
+      sfxBtn.addEventListener('click', () => {
+        AUDIO.toggleSfx();
+        syncAmbienceUi();
+      });
+    }
+
+    if (motionBtn && BG) {
+      motionBtn.addEventListener('click', () => {
+        BG.toggleMotion();
+        if (AUDIO) AUDIO.playUiClick();
+        syncAmbienceUi();
+      });
+    }
+
+    if (volumeSlider && AUDIO) {
+      volumeSlider.addEventListener('input', (e) => {
+        AUDIO.setVolume(e.target.value);
+      });
+    }
+
+    syncAmbienceUi();
+
     // Header & Hero Comparator Buttons
     const openCompBtn = document.getElementById('open-comparator-btn');
     if (openCompBtn) {
-      openCompBtn.addEventListener('click', () =>
-        openComparator(state.selectedId)
-      );
+      openCompBtn.addEventListener('click', () => {
+        if (AUDIO) AUDIO.playUiClick();
+        openComparator(state.selectedId);
+      });
     }
 
     const heroCompareBtn = document.getElementById('hero-compare-btn');
     if (heroCompareBtn) {
-      heroCompareBtn.addEventListener('click', () => openComparator('jotaro'));
+      heroCompareBtn.addEventListener('click', () => {
+        if (AUDIO) AUDIO.playUiClick();
+        openComparator('jotaro');
+      });
     }
 
     const closeCompBtn = document.getElementById('close-comparator-btn');
@@ -1100,6 +1202,7 @@
           candidates[Math.floor(Math.random() * candidates.length)];
         if (picked) {
           state.spotlightQuoteId = picked.id;
+          if (AUDIO) AUDIO.playDrawQuote();
           renderQuotesSpotlight();
         }
       });
@@ -1157,6 +1260,7 @@
         selectProtagonist(selectBtn.getAttribute('data-select-jojo'), {
           scroll: false,
           updateHash: true,
+          playSfx: true,
         });
         return;
       }
@@ -1166,6 +1270,7 @@
         selectProtagonist(jumpEl.getAttribute('data-jump-jojo'), {
           scroll: true,
           updateHash: true,
+          playSfx: true,
         });
         return;
       }
@@ -1173,18 +1278,38 @@
       const formBtn = target.closest('[data-form-idx]');
       if (formBtn) {
         state.activeFormIdx = Number(formBtn.getAttribute('data-form-idx')) || 0;
+        if (AUDIO) AUDIO.playUiClick();
         renderDossier();
+        return;
+      }
+
+      const playStandBtn = target.closest('[data-play-stand-sfx]');
+      if (playStandBtn) {
+        const id = playStandBtn.getAttribute('data-play-stand-sfx');
+        if (AUDIO) AUDIO.playStandSfx(id, true);
+        return;
+      }
+
+      const speakBtn = target.closest('[data-speak-quote]');
+      if (speakBtn) {
+        const qId = speakBtn.getAttribute('data-speak-quote');
+        const found = ALL_QUOTES.find((q) => q.id === qId);
+        if (found && AUDIO) {
+          AUDIO.speakQuote(found.jp, found.zh);
+        }
         return;
       }
 
       const compareForBtn = target.closest('[data-open-compare-for]');
       if (compareForBtn) {
+        if (AUDIO) AUDIO.playUiClick();
         openComparator(compareForBtn.getAttribute('data-open-compare-for'));
         return;
       }
 
       const lightboxBtn = target.closest('[data-open-lightbox]');
       if (lightboxBtn) {
+        if (AUDIO) AUDIO.playUiClick();
         openLightbox(lightboxBtn.getAttribute('data-open-lightbox'));
         return;
       }
@@ -1198,6 +1323,7 @@
       const themeBtn = target.closest('[data-quote-theme]');
       if (themeBtn) {
         state.quoteTheme = themeBtn.getAttribute('data-quote-theme') || '全部';
+        if (AUDIO) AUDIO.playUiClick();
         renderQuoteThemeButtons();
         renderQuotesGrid();
         return;
@@ -1234,9 +1360,15 @@
 
   // ---------- Bootstrap SPA ----------
   function init() {
+    if (BG) {
+      BG.init('ambient-bg-canvas');
+    }
     renderSummaryCounts();
     populateComparatorSelects();
     applyHashRoute();
+    if (BG) {
+      BG.setTheme(getProtagonistById(state.selectedId));
+    }
     renderPortraitGallery();
     renderDossier();
     renderQuotesSpotlight();
